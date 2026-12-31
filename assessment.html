@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Analyst Desk · SOC assessment</title>
+<style>*{box-sizing:border-box}
+:root{--bg:#eff2f5;--ink:#162c3a;--sub:#50677a;--line:#d6dfe5;--tone:#047753;--soft:#e3f5ee;--mono:Consolas,"Courier New",monospace}
+body{margin:0;background:var(--bg);font:14px/1.45 "Segoe UI",Arial,sans-serif;color:var(--ink)}
+button,select,input,textarea{font:inherit;color:inherit;border:1px solid #bccbd5;border-radius:5px;background:white;min-width:0}
+button,select{cursor:pointer;padding:8px 12px;font-weight:600}
+button:hover,select:hover{background:#eff5f7;border-color:var(--tone)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #479be4;outline-offset:1px}
+button:disabled{opacity:.55;cursor:default}
+[hidden],#special:empty,#error:empty,#missing:empty{display:none!important}
+header,nav,#brand,.toolbar,.toolbar-controls,.toolbar-controls label,.tabs,.summary,#queryTools,.between,footer,form#search,.bar,#go,#pinList,.specialLine{display:flex;align-items:center}
+header{background:#122733;color:#fff;gap:32px;min-height:62px;padding:0 2.6vw}
+#brand{text-decoration:none;color:white;font-size:20px;font-weight:700;letter-spacing:-.8px;gap:9px;white-space:nowrap}
+nav{align-self:stretch;overflow-x:auto;gap:3px}
+header button{background:none;border:0;color:#c4d2dc;white-space:nowrap;font-weight:500}
+header button:hover{background:#203c49;color:white}nav button{height:100%;border-radius:0;border-bottom:3px solid transparent;padding:10px 14px 7px}
+nav .on{background:#203c49;color:white;border-color:#7cf0be}#guide{margin-left:auto;border:1px solid #47616d;border-radius:6px}
+main{width:min(95%,1660px);margin:auto}
+.toolbar,.between,footer{justify-content:space-between;gap:10px}
+.toolbar{margin:23px 0 18px;flex-wrap:wrap}
+h1,h2,h3,p{margin:0}h1{font-size:29px;letter-spacing:-1px;line-height:1.22;margin-top:4px}
+#kicker,#caseNo,#fields h3,.label{font:600 11px var(--mono);letter-spacing:1.2px;text-transform:uppercase;color:var(--tone)}
+#kicker:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--tone);margin-right:7px}
+.toolbar-controls,.toolbar-controls label{gap:10px;flex-wrap:wrap}.toolbar-controls label{font-size:13px;color:var(--sub)}
+.toolbar-controls select{color:var(--ink);font-size:14px}
+#new{background:#1c3747;color:white;border-color:#1c3747}
+#layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(322px,26vw,402px);gap:18px;align-items:start}
+.card{background:white;border:1px solid var(--line);border-radius:9px;box-shadow:0 2px 4px #192c3707;min-width:0;overflow:hidden}
+.searchbox{padding:17px 19px 12px}
+#search{gap:8px}#search>*{height:43px}.bar{flex:1;min-width:0;border:1px solid #9fb4c1;border-radius:5px}
+.bar:focus-within{box-shadow:0 0 0 2px var(--soft);border-color:var(--tone)}
+#pipe{color:var(--tone);font:bold 27px var(--mono);padding:0 11px}
+#query{width:100%;height:100%;border:none;outline:none;font:15px var(--mono)}
+.primary{background:var(--tone);border:1px solid var(--tone);color:white}
+.primary:hover{background:var(--tone);filter:brightness(1.12)}
+#go{gap:7px;justify-content:center;padding:0 17px}
+#queryTools{gap:16px;margin-top:8px}#queryTools button,.link{background:transparent;padding:0;border:none;font-size:13px;color:var(--tone)}
+#queryTools button:hover,.link:hover{text-decoration:underline}
+#history{margin-left:auto}
+#searchList{display:flex;gap:6px;flex-wrap:wrap;padding:8px 0}
+#searchList button{font:13px var(--mono);overflow-wrap:anywhere}
+.summary{gap:14px;margin:18px 0 9px;color:var(--sub);font-size:12px;flex-wrap:wrap}
+.summary b{font-size:16px;color:var(--ink)}#group{margin-left:auto}
+#hist,#axis{display:grid;grid-template-columns:repeat(15,1fr);gap:4px}
+#hist{height:82px;align-items:end;background:repeating-linear-gradient(0deg,#e9eef1 0 1px,transparent 1px 25%);border-bottom:1px solid #b5c7cf}
+#hist button{background:none;display:flex;align-items:end;justify-content:center;height:100%;border:0;border-radius:0;padding:0;position:relative}
+#hist i{background:var(--tone);opacity:.81;width:100%;border-radius:2px 2px 0 0}
+#hist button:hover,#hist button.on{background:var(--soft)}#hist button.on i{opacity:1}
+#hist span{position:absolute;top:2px;font:11px var(--mono);color:var(--sub)}
+#axis{font:11px var(--mono);margin-top:5px;color:var(--sub)}
+.results{margin-top:14px}
+.tabs{gap:18px;padding:0 16px;border-bottom:1px solid var(--line);overflow:auto}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;white-space:nowrap;font-size:14px;padding:13px 2px 10px;font-weight:600;color:var(--sub)}
+.tabs .on{border-color:var(--tone);color:var(--tone)}#sort{margin-left:auto}
+#explorer{display:grid;grid-template-columns:161px minmax(0,1fr)}
+#fields{background:#f7f9fb;border-right:1px solid var(--line);padding:16px 11px;overflow:auto;max-height:640px}
+#fields h3{color:var(--sub);margin-bottom:12px}summary{cursor:pointer;font:13px var(--mono);padding:7px 0}
+summary span{float:right;font-size:11px;border-radius:4px;background:#e3ebef;padding:2px 5px}
+#fields button{display:block;border:0;background:var(--soft);font:12px var(--mono);text-align:left;width:100%;margin:3px 0;overflow-wrap:anywhere;padding:6px}
+.scroller{overflow:auto;max-height:394px}
+table{width:100%;border-collapse:separate;border-spacing:0;text-align:left;font:13px/1.55 var(--mono);white-space:nowrap}
+td,th{padding:9px 10px;border-bottom:1px solid #e3e9ed}
+th{font:600 12px "Segoe UI",sans-serif;background:#f6f9fb;position:sticky;top:0;color:var(--sub);z-index:1}
+tr[data-id]{cursor:pointer}tr[data-id]:hover{background:#f3f8fa}
+tr.selected{background:var(--soft)}tr.selected td:first-child{box-shadow:inset 3px 0 var(--tone)}
+td.raw{white-space:normal;min-width:235px;word-break:break-word}td.raw b{color:var(--tone);font-weight:normal}
+td button{padding:1px 5px;font:inherit;border:0;background:transparent;color:var(--tone)}
+.pin{border:1px solid var(--line);padding:3px 6px;font:600 12px "Segoe UI",sans-serif}
+.pin.on,.mark{background:var(--tone);color:white;border-color:var(--tone)}
+#detail{padding:14px 16px;border-top:1px solid var(--line);background:#fbfcfd;min-height:90px}
+#detail pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.7 var(--mono);margin-bottom:0;color:#354f61}
+#assessment{position:sticky;top:10px;max-height:calc(100vh - 24px);overflow:auto}
+.paperhead{background:#193746;color:white;padding:16px 19px 12px;position:sticky;top:0;z-index:3}
+.paperhead b{font-size:16px}#done{color:#baebdd;font-size:13px}
+progress{appearance:none;display:block;height:4px;border:0;width:100%;margin-top:11px}progress::-webkit-progress-bar{background:#435d6b}progress::-webkit-progress-value{background:#73e4b1}
+.sheet{padding:19px}h2{font-size:21px;letter-spacing:-.55px;line-height:1.24;margin:7px 0 9px}p{color:#405565;line-height:1.55}
+#pinTask{background:var(--soft);padding:12px;margin:14px 0 8px;border-radius:6px;font-size:13px}
+#pinTask strong{display:block;color:var(--tone);margin-bottom:4px}
+#pinList{gap:7px;flex-wrap:wrap}#pinList button{font-size:12px;padding:4px 9px}
+#qs label,#noteLabel{display:block;font-weight:600;font-size:14px;margin-top:15px}
+#qs input,#qs select,textarea{display:block;padding:9px;width:100%;margin-top:7px;font-weight:400;font-size:14px}
+textarea{resize:vertical;min-height:72px}#noteLabel span{font-weight:400;color:var(--sub);font-size:12px}
+.full{width:100%;margin-top:15px;padding:11px}
+#missing,#error{color:#9e351b;padding:8px;background:#fff1e7;margin-top:8px}
+#feedback{padding:12px 0}#feedback h3{font-size:27px}#feedback p{font-size:13px;padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.ok{color:#087546}.bad{color:#a43b22}
+footer{padding:23px 0;color:var(--sub);font-size:12px;flex-wrap:wrap}
+dialog{width:min(92%,580px);padding:25px;border:0;border-radius:10px;color:var(--ink)}dialog::backdrop{background:#1026389c}dialog p{margin:12px 0}#close{float:right;padding:3px 10px;font-size:18px}
+#special{padding:14px 18px;background:#1a3445;color:white;border-radius:9px;margin-bottom:13px}
+.specialLine{gap:9px;flex-wrap:wrap}#special button,#special select,#special input{font-size:13px;padding:6px 10px;color:var(--ink)}#special input{flex:1;min-width:100px}#special pre{font:13px/1.65 var(--mono);margin:9px 0 0;white-space:pre-wrap}#special p{color:#d2e4ee;margin-top:7px;font-size:13px}
+#special .mark{color:var(--tone);background:white;box-shadow:inset 0 -3px var(--tone)}
+#special svg{width:100%;display:block;height:62px;margin:5px 0}
+#special .rule{display:grid;grid-template-columns:50px 63px 1fr 65px;gap:8px;padding:7px 0;border-bottom:1px solid #3d586b;font:13px var(--mono)}
+body[data-tool="NetSentinel"] #explorer{display:block}body[data-tool="NetSentinel"] #fields{display:none}
+body[data-tool="NetSentinel"] td{padding:5px 7px}
+body[data-tool="NetSentinel"] tr[data-id]:not(.selected){background:#eef5ff}
+body[data-tool="NetSentinel"] tr.reset:not(.selected){background:#ffe7e4}
+body[data-tool="NetSentinel"] #detail{background:#10283d;color:#fff}
+body[data-tool="NetSentinel"] #detail pre{color:#dcefff}
+@media(max-width:1120px){header{gap:13px;padding:0 16px}nav button{padding:9px 8px}#explorer{grid-template-columns:128px minmax(0,1fr)}#layout{gap:12px}#fields{padding:12px 7px}}
+@media(max-width:930px){header{flex-wrap:wrap;padding-top:12px;gap:8px}nav{order:3;flex-basis:100%;height:44px}#layout{grid-template-columns:1fr}#assessment{position:static;max-height:none}#workspace{min-width:0}.toolbar{margin:15px 0}.sheet{padding:16px}.paperhead{top:0}#assessment{grid-row:2}#assessment:not(:focus-within){overflow:visible}}
+@media(max-width:600px){main{width:94%}#explorer{display:block}#fields{max-height:120px;border-right:0;border-bottom:1px solid var(--line)}#fields details{display:inline-block;vertical-align:top;margin:0 8px}#fields h3{margin-bottom:3px}.toolbar-controls label{gap:4px;flex-direction:column;align-items:start}.toolbar-controls{align-items:end;gap:6px}button,select{padding:8px}#search{flex-wrap:wrap}.bar{flex-basis:100%}.searchbox{padding:12px}#period{flex:1}#axis{font-size:9px}#hist,#axis{gap:2px}.tabs{gap:12px;padding:0 9px}#group{display:none}.summary{gap:5px}#queryTools{gap:10px}#queryTools button{font-size:12px}h1{font-size:24px}#special{padding:12px}#special .rule{font-size:11px;grid-template-columns:32px 44px 1fr 44px}#layout{display:flex;flex-direction:column}#workspace,#assessment{width:100%}}
+#mobileBrief{display:none}
+#exam{color:var(--tone);border-color:var(--tone)}
+#exam:disabled{opacity:1;color:white;background:#a34818}
+@media(max-width:930px){
+ #mobileBrief{display:block;padding:14px;background:white;border-left:4px solid var(--tone);margin-bottom:14px}
+ #mobileBrief a{color:var(--tone);font-weight:600}#mobileBrief p{margin:5px 0}
+}
+@media(max-width:600px){.toolbar-controls{display:grid;grid-template-columns:auto auto;flex:1 1 100%}.toolbar-controls select,.toolbar-controls label{width:100%}#guide{font-size:12px}}
+nav button,.tabs button{flex:none}
+@media(max-width:930px){
+ nav{height:auto;flex-wrap:wrap;overflow:visible;padding-bottom:6px}
+ nav button{height:35px;padding:5px 7px;font-size:13px}
+ nav .on{border-radius:4px}
+}
+@media(max-width:600px){
+ #fields details{display:block;margin:0}
+ #fields{max-height:150px}
+ #special .rule{grid-template-columns:29px 42px minmax(105px,1fr) 42px}
+ #queryTools{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<header><a id="brand" href="#top"><svg viewBox="0 0 36 36" width="34" height="34" fill="none" stroke="#7cf0be" stroke-width="3.2"><path d="M3 18 12 6h13M3 18l9 12h13M14 11l-5 7 5 7M18 11l5 7-5 7M26 11l6 7-6 7"/></svg>Analyst Desk</a>
+<nav id="modules" aria-label="Practice labs"></nav>
+<button id="guide">? &nbsp; Field guide</button></header>
+<main id="top">
+<div class="toolbar"><div><div id="kicker"></div><h1 id="tool"></h1></div>
+<div class="toolbar-controls">
+<label>Host<select id="platform" aria-label="Simulation platform"><option>Windows</option><option>Linux</option></select></label>
+<label>Exercise<select id="variant" aria-label="Exercise"><option value="0">Case A</option><option value="1">Case B</option><option value="2">Case C</option></select></label>
+<button id="exam">◷ &nbsp; 5 min test</button><button id="new">Next case →</button>
+</div></div>
+<div id="mobileBrief"><strong></strong><p></p><a href="#assessment">Go to answer sheet ↓</a></div><div id="layout">
+<section id="workspace">
+<div id="special"></div>
+<div class="card searchbox">
+<form id="search"><label class="bar"><span id="pipe">›</span><input id="query" aria-label="Search evidence" spellcheck="false" autocomplete="off" placeholder="Search by keyword or field=value"></label>
+<select aria-label="Time range" id="period"><option value="0">All 15 minutes</option><option value="300">Last 10 minutes</option><option value="600">Last 5 minutes</option><option value="780">Last 2 minutes</option></select>
+<button id="go" class="primary"><svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" fill="none"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg>Search</button></form>
+<div id="error" role="alert"></div>
+<div id="queryTools"><button id="example">Try a query</button><button id="reset">Clear filters</button><button id="history">Recent searches</button></div>
+<div id="searchList" hidden></div>
+<div class="summary"><b id="count"></b><span id="window"></span><span id="group"></span></div>
+<div id="hist" aria-label="Events by minute"></div>
+<div id="axis"></div>
+</div>
+<div class="card results">
+<div class="tabs"><button id="eventsTab"></button><button id="statsTab">Statistics</button><button id="pinsTab"></button><button id="sort">Time ↓</button></div>
+<div id="explorer">
+<div id="fields"></div>
+<div class="bodytable">
+<div class="scroller"><table id="table"></table></div>
+<div id="detail"></div>
+</div></div>
+</div>
+</section>
+<aside class="card" id="assessment">
+<div class="paperhead"><div class="between"><b>Case assessment</b><span id="done"></span></div><progress max="5" value="0"></progress></div>
+<div class="sheet">
+<div id="caseNo"></div><h2 id="subject"></h2><p id="brief"></p>
+<div id="pinTask"></div><div id="pinList"></div>
+<form id="answers"><div id="qs"></div>
+<label id="noteLabel">Handoff note <span>Optional</span><textarea id="note" maxlength="600" placeholder="What happened? What should the next analyst verify?"></textarea></label>
+<button class="primary full">Submit assessment</button><div id="missing" role="alert"></div></form>
+<div id="feedback" hidden></div>
+</div>
+</aside>
+</div>
+<footer><span>Vikash / SOC practice · Fictional evidence · Local only</span><span id="progress"></span></footer>
+</main>
+<dialog id="examStart"><h2>Five-minute assessment</h2>
+<p>Start a fresh attempt on this case. Previous answers and pins will be cleared. You have five minutes to pin two records and answer four questions. The field guide and suggested query are hidden during the test.</p>
+<p>At timeout, your current work is graded automatically. The exercise runs locally and closing the tab ends the attempt.</p>
+<div class="between"><button id="cancelExam">Cancel</button><button class="primary" id="begin">Start timer</button></div></dialog>
+<dialog id="manual"><button id="close" aria-label="Close guide">×</button><h2>Field guide</h2><div id="instructions"></div></dialog>
+<script>const labs=[[{"project":"FirewallIQ","title":"The exception that stopped working","tool":"Policy & traffic","view":"Traffic log","system":"Windows","asset":"WIN-17","peer":"192.0.2.35","brief":"A trusted client at 192.0.2.35 should reach TCP 443. Inspect the original log and test a narrower exception above the broad block. Rules are first match.","fields":["src","dstport","action","rule","direction"],"rows":[{"id":1,"time":"09:01:09","src":"198.51.100.58","dstport":8443,"rule":"R30","action":"allow","direction":"in"},{"id":2,"time":"09:01:18","src":"192.0.2.150","dstport":8443,"rule":"R10","action":"block","direction":"in"},{"id":3,"time":"09:02:25","src":"198.51.100.44","dstport":443,"rule":"R30","action":"allow","direction":"in"},{"id":4,"time":"09:03:08","src":"198.51.100.49","dstport":8080,"rule":"R30","action":"allow","direction":"in"},{"id":5,"time":"09:03:49","src":"192.0.2.138","dstport":80,"rule":"R10","action":"block","direction":"in"},{"id":6,"time":"09:03:50","src":"192.0.2.147","dstport":443,"rule":"R10","action":"block","direction":"in"},{"id":7,"time":"09:03:53","src":"192.0.2.126","dstport":8443,"rule":"R10","action":"block","direction":"in"},{"id":8,"time":"09:04:16","src":"198.51.100.56","dstport":8080,"rule":"R30","action":"allow","direction":"in"},{"id":9,"time":"09:05:28","src":"198.51.100.53","dstport":80,"rule":"R30","action":"allow","direction":"in"},{"id":10,"time":"09:05:43","src":"198.51.100.47","dstport":443,"rule":"R30","action":"allow","direction":"in"},{"id":11,"time":"09:05:49","src":"198.51.100.55","dstport":8443,"rule":"R30","action":"allow","direction":"in"},{"id":12,"time":"09:05:50","src":"198.51.100.35","dstport":80,"rule":"R30","action":"allow","direction":"in"},{"id":13,"time":"09:06:35","src":"198.51.100.37","dstport":80,"rule":"R30","action":"allow","direction":"in"},{"id":14,"time":"09:06:37","src":"192.0.2.141","dstport":80,"rule":"R10","action":"block","direction":"in"},{"id":15,"time":"09:07:00","src":"198.51.100.38","dstport":80,"rule":"R30","action":"allow","direction":"in"},{"id":16,"time":"09:07:13","src":"198.51.100.43","dstport":80,"rule":"R30","action":"allow","direction":"in"},{"id":17,"time":"09:07:28","src":"198.51.100.59","dstport":8443,"rule":"R30","action":"allow","direction":"in"},{"id":18,"time":"09:08:10","src":"192.0.2.120","dstport":8443,"rule":"R10","action":"block","direction":"in"},{"id":19,"time":"09:08:22","src":"192.0.2.129","dstport":80,"rule":"R10","action":"block","direction":"in"},{"id":20,"time":"09:09:30","src":"198.51.100.46","dstport":80,"rule":"R30","action":"allow","direction":"in"},{"id":21,"time":"09:09:46","src":"198.51.100.52","dstport":443,"rule":"R30","action":"allow","direction":"in"},{"id":22,"time":"09:09:52","src":"192.0.2.123","dstport":8080,"rule":"R10","action":"block","direction":"in"},{"id":23,"time":"09:09:59","src":"198.51.100.40","dstport":8443,"rule":"R30","action":"allow","direction":"in"},{"id":24,"time":"09:10:10","src":"192.0.2.144","dstport":8080,"rule":"R10","action":"block","direction":"in"},{"id":25,"time":"09:10:14","src":"192.0.2.35","dstport":443,"rule":"R10","action":"block","direction":"in"},{"id":26,"time":"09:10:54","src":"198.51.100.32","dstport":80,"rule":"R30","action":"allow","direction":"in"},{"id":27,"time":"09:11:01","src":"198.51.100.31","dstport":80,"rule":"R30","action":"allow","direction":"in"},{"id":28,"time":"09:11:20","src":"192.0.2.35","dstport":443,"rule":"R10","action":"block","direction":"in"},{"id":29,"time":"09:12:51","src":"198.51.100.41","dstport":443,"rule":"R30","action":"allow","direction":"in"},{"id":30,"time":"09:12:55","src":"192.0.2.132","dstport":8080,"rule":"R10","action":"block","direction":"in"},{"id":31,"time":"09:12:56","src":"192.0.2.135","dstport":443,"rule":"R10","action":"block","direction":"in"},{"id":32,"time":"09:13:16","src":"198.51.100.50","dstport":8080,"rule":"R30","action":"allow","direction":"in"},{"id":33,"time":"09:14:32","src":"198.51.100.34","dstport":80,"rule":"R30","action":"allow","direction":"in"}],"questions":[{"prompt":"Which rule actually blocked the client?","answer":"R10","why":"The broad subnet block matches before the exception.","choices":[]},{"prompt":"Which rule is the intended exception?","answer":"R20","why":"R20 names just this client and destination port.","choices":[]},{"prompt":"How many blocked attempts match the ticket?","answer":"2","why":"Count only rows for the requested source and service.","choices":[]},{"prompt":"Which change preserves the subnet block for other clients?","answer":"Move R20 above R10","why":"A specific exception must be evaluated before the general block.","choices":["Delete R20","Disable R10","Allow the entire subnet","Move R20 above R10"]}],"evidence":"Pin both blocked attempts by the trusted client to the requested service.","pins":[25,28],"hint":"src=192.0.2.35 dstport=443","port":443},{"project":"FirewallIQ","title":"The exception that stopped working","tool":"Policy & traffic","view":"Traffic log","system":"Windows","asset":"WIN-18","peer":"192.0.2.38","brief":"A trusted client at 192.0.2.38 should reach TCP 8443. Inspect the original log and test a narrower exception above the broad block. Rules are first match.","fields":["src","dstport","action","rule","direction"],"rows":[{"id":1,"time":"09:00:37","src":"198.51.100.56","dstport":8080,"rule":"R30","action":"allow","direction":"in"},{"id":2,"time":"09:00:44","src":"198.51.100.58","dstport":8443,"rule":"R30","action":"allow","direction":"in"},{"id":3,"time":"09:01:48","src":"198.51.100.38","dstport":8080,"rule":"R30","action":"allow","direction":"in"},{"id":4,"time":"09:02:08","src":"198.51.100.55","dstport":80,"rule":"R30","action":"allow","direction":"in"},{"id":5,"time":"09:02:19","src":"198.51.100.46","dstport":443,"rule":"R30","action":"allow","direction":"in"},{"id":6,"time":"09:02:22","src":"198.51.100.41","dstport":8443,"rule":"R30","action":"allow","direction":"in"},{"id":7,"time":"09:03:48","src":"198.51.100.44","dstport":8443,"rule":"R30","action":"allow","direction":"in"},{"id":8,"time":"09:04:22","src":"198.51.100.31","dstport":80,"rule":"R30","action":"allow","direction":"in"},{"id":9,"time":"09:04:34","src":"192.0.2.126","dstport":443,"rule":"R10","action":"block","direction":"in"},{"id":10,"time":"09:04:47","src":"198.51.100.49","dstport":8443,"rule":"R30","action":"allow","direction":"in"},{"id":11,"time":"09:04:51","src":"192.0.2.141","dstport":8080,"rule":"R10","action":"block","direction":"in"},{"id":12,"time":"09:05:02","src":"192.0.2.132","dstport":8443,"rule":"R10","action":"block","direction":"in"},{"id":13,"time":"09:05:02","src":"192.0.2.147","dstport":8080,"rule":"R10","action":"block","direction":"in"},{"id":14,"time":"09:06:34","src":"198.51.100.43","dstport":8080,"rule":"R30","action":"allow","direction":"in"},{"id":15,"time":"09:06:36","src":"198.51.100.47","dstport":443,"rule":"R30","action":"allow","direction":"in"},{"id":16,"time":"09:06:48","src":"198.51.100.40","dstport":443,"rule":"R30","action":"allow","direction":"in"},{"id":17,"time":"09:06:55","src":"192.0.2.150","dstport":8080,"rule":"R10","action":"block","direction":"in"},{"id":18,"time":"09:07:31","src":"192.0.2.120","dstport":8080,"rule":"R10","action":"block","direction":"in"},{"id":19,"time":"09:07:36","src":"198.51.100.53","dstport":8443,"rule":"R30","action":"allow","direction":"in"},{"id":20,"time":"09:10:13","src":"192.0.2.135","dstport":8443,"rule":"R10","action":"block","direction":"in"},{"id":21,"time":"09:10:14","src":"192.0.2.38","dstport":8443,"rule":"R10","action":"block","direction":"in"},{"id":22,"time":"09:10:34","src":"192.0.2.123","dstport":8443,"rule":"R10","action":"block","direction":"in"},{"id":23,"time":"09:10:41","src":"198.51.100.37","dstport":8080,"rule":"R30","action":"allow","direction":"in"},{"id":24,"time":"09:11:06","src":"198.51.100.34","dstport":80,"rule":"R30","action":"allow","direction":"in"},{"id":25,"time":"09:11:14","src":"198.51.100.35","dstport":443,"rule":"R30","action":"allow","direction":"in"},{"id":26,"time":"09:11:20","src":"192.0.2.38","dstport":8443,"rule":"R10","action":"block","direction":"in"},{"id":27,"time":"09:12:15","src":"198.51.100.52","dstport":80,"rule":"R30","action":"allow","direction":"in"},{"id":28,"time":"09:12:16","src":"192.0.2.144","dstport":8080,"rule":"R10","action":"block","direction":"in"},{"id":29,"time":"09:13:15","src":"198.51.100.50","dstport":8080,"rule":"R30","action":"allow","direction":"in"},{"id":30,"time":"09:13:34","src":"192.0.2.138","dstport":8080,"rule":"R10","action":"block","direction":"in"},{"id":31,"time":"09:13:34","src":"198.51.100.59","dstport":80,"rule":"R30","action":"allow","direction":"in"},{"id":32,"time":"09:14:42","src":"198.51.100.32","dstport":443,"rule":"R30","action":"allow","direction":"in"},{"id":33,"time":"09:14:45","src":"192.0.2.129","dstport":443,"rule":"R10","action":"block","direction":"in"}],"questions":[{"prompt":"Which rule actually blocked the client?","answer":"R10","why":"The broad subnet block matches before the exception.","choices":[]},{"prompt":"Which rule is the intended exception?","answer":"R20","why":"R20 names just this client and destination port.","choices":[]},{"prompt":"How many blocked attempts match the ticket?","answer":"2","why":"Count only rows for the requested source and service.","choices":[]},{"prompt":"Which change preserves the subnet block for other clients?","answer":"Move R20 above R10","why":"A specific exception must be evaluated before the general block.","choices":["Disable R10","Allow the entire subnet","Move R20 above R10","Delete R20"]}],"evidence":"Pin both blocked attempts by the trusted client to the requested service.","pins":[21,26],"hint":"src=192.0.2.38 dstport=8443","port":8443},{"project":"FirewallIQ","title":"The exception that stopped working","tool":"Policy & traffic","view":"Traffic log","system":"Windows","asset":"WIN-19","peer":"192.0.2.41","brief":"A trusted client at 192.0.2.41 should reach TCP 8883. Inspect the original log and test a narrower exception above the broad block. Rules are first match.","fields":["src","dstport","action","rule","direction"],"rows":[{"id":1,"time":"09:00:50","src":"198.51.100.55","dstport":8080,"rule":"R30","action":"allow","direction":"in"},{"id":2,"time":"09:01:02","src":"198.51.100.47","dstport":443,"rule":"R30","action":"allow","direction":"in"},{"id":3,"time":"09:01:11","src":"198.51.100.59","dstport":8080,"rule":"R30","action":"allow","direction":"in"},{"id":4,"time":"09:01:31","src":"192.0.2.132","dstport":8443,"rule":"R10","action":"block","direction":"in"},{"id":5,"time":"09:03:17","src":"192.0.2.150","dstport":8080,"rule":"R10","action":"block","direction":"in"},{"id":6,"time":"09:03:26","src":"198.51.100.35","dstport":443,"rule":"R30","action":"allow","direction":"in"},{"id":7,"time":"09:04:09","src":"198.51.100.32","dstport":80,"rule":"R30","action":"allow","direction":"in"},{"id":8,"time":"09:04:10","src":"198.51.100.34","dstport":8443,"rule":"R30","action":"allow","direction":"in"},{"id":9,"time":"09:04:44","src":"198.51.100.43","dstport":80,"rule":"R30","action":"allow","direction":"in"},{"id":10,"time":"09:05:05","src":"198.51.100.52","dstport":80,"rule":"R30","action":"allow","direction":"in"},{"id":11,"time":"09:05:43","src":"192.0.2.147","dstport":8443,"rule":"R10","action":"block","direction":"in"},{"id":12,"time":"09:05:59","src":"198.51.100.31","dstport":80,"rule":"R30","action":"allow","direction":"in"},{"id":13,"time":"09:07:31","src":"192.0.2.123","dstport":443,"rule":"R10","action":"block","direction":"in"},{"id":14,"time":"09:07:45","src":"198.51.100.56","dstport":8443,"rule":"R30","action":"allow","direction":"in"},{"id":15,"time":"09:08:05","src":"192.0.2.120","dstport":80,"rule":"R10","action":"block","direction":"in"},{"id":16,"time":"09:08:18","src":"198.51.100.41","dstport":8080,"rule":"R30","action":"allow","direction":"in"},{"id":17,"time":"09:08:22","src":"198.51.100.50","dstport":8080,"rule":"R30","action":"allow","direction":"in"},{"id":18,"time":"09:08:52","src":"198.51.100.49","dstport":8080,"rule":"R30","action":"allow","direction":"in"},{"id":19,"time":"09:09:00","src":"198.51.100.44","dstport":80,"rule":"R30","action":"allow","direction":"in"},{"id":20,"time":"09:09:05","src":"198.51.100.58","dstport":80,"rule":"R30","action":"allow","direction":"in"},{"id":21,"time":"09:09:35","src":"198.51.100.46","dstport":443,"rule":"R30","action":"allow","direction":"in"},{"id":22,"time":"09:09:36","src":"198.51.100.40","dstport":80,"rule":"R30","action":"allow","direction":"in"},{"id":23,"time":"09:10:14","src":"192.0.2.41","dstport":8883,"rule":"R10","action":"block","direction":"in"},{"id":24,"time":"09:10:41","src":"192.0.2.144","dstport":80,"rule":"R10","action":"block","direction":"in"},{"id":25,"time":"09:11:18","src":"192.0.2.138","dstport":80,"rule":"R10","action":"block","direction":"in"},{"id":26,"time":"09:11:20","src":"192.0.2.41","dstport":8883,"rule":"R10","action":"block","direction":"in"},{"id":27,"time":"09:12:06","src":"192.0.2.141","dstport":8080,"rule":"R10","action":"block","direction":"in"},{"id":28,"time":"09:12:27","src":"192.0.2.126","dstport":8080,"rule":"R10","action":"block","direction":"in"},{"id":29,"time":"09:13:45","src":"198.51.100.37","dstport":8080,"rule":"R30","action":"allow","direction":"in"},{"id":30,"time":"09:13:59","src":"192.0.2.135","dstport":8080,"rule":"R10","action":"block","direction":"in"},{"id":31,"time":"09:14:11","src":"198.51.100.53","dstport":8080,"rule":"R30","action":"allow","direction":"in"},{"id":32,"time":"09:14:14","src":"198.51.100.38","dstport":443,"rule":"R30","action":"allow","direction":"in"},{"id":33,"time":"09:14:46","src":"192.0.2.129","dstport":443,"rule":"R10","action":"block","direction":"in"}],"questions":[{"prompt":"Which rule actually blocked the client?","answer":"R10","why":"The broad subnet block matches before the exception.","choices":[]},{"prompt":"Which rule is the intended exception?","answer":"R20","why":"R20 names just this client and destination port.","choices":[]},{"prompt":"How many blocked attempts match the ticket?","answer":"2","why":"Count only rows for the requested source and service.","choices":[]},{"prompt":"Which change preserves the subnet block for other clients?","answer":"Move R20 above R10","why":"A specific exception must be evaluated before the general block.","choices":["Delete R20","Allow the entire subnet","Move R20 above R10","Disable R10"]}],"evidence":"Pin both blocked attempts by the trusted client to the requested service.","pins":[23,26],"hint":"src=192.0.2.41 dstport=8883","port":8883},{"project":"FirewallIQ","title":"The exception that stopped working","tool":"Policy & traffic","view":"Traffic log","system":"Linux","asset":"LNX-20","peer":"192.0.2.44","brief":"A trusted client at 192.0.2.44 should reach TCP 443. Inspect the original log and test a narrower exception above the broad block. Rules are first match.","fields":["src","dstport","action","rule","direction"],"rows":[{"id":1,"time":"09:00:54","src":"192.0.2.144","dstport":80,"rule":"R10","action":"block","direction":"in"},{"id":2,"time":"09:01:09","src":"198.51.100.50","dstport":443,"rule":"R30","action":"allow","direction":"in"},{"id":3,"time":"09:01:24","src":"198.51.100.34","dstport":8443,"rule":"R30","action":"allow","direction":"in"},{"id":4,"time":"09:02:19","src":"198.51.100.43","dstport":80,"rule":"R30","action":"allow","direction":"in"},{"id":5,"time":"09:03:10","src":"198.51.100.59","dstport":8443,"rule":"R30","action":"allow","direction":"in"},{"id":6,"time":"09:03:14","src":"198.51.100.38","dstport":443,"rule":"R30","action":"allow","direction":"in"},{"id":7,"time":"09:03:32","src":"192.0.2.129","dstport":8443,"rule":"R10","action":"block","direction":"in"},{"id":8,"time":"09:03:34","src":"198.51.100.44","dstport":8080,"rule":"R30","action":"allow","direction":"in"},{"id":9,"time":"09:04:13","src":"192.0.2.123","dstport":8080,"rule":"R10","action":"block","direction":"in"},{"id":10,"time":"09:06:50","src":"198.51.100.58","dstport":8443,"rule":"R30","action":"allow","direction":"in"},{"id":11,"time":"09:07:05","src":"192.0.2.126","dstport":8080,"rule":"R10","action":"block","direction":"in"},{"id":12,"time":"09:07:36","src":"192.0.2.150","dstport":8080,"rule":"R10","action":"block","direction":"in"},{"id":13,"time":"09:07:49","src":"192.0.2.141","dstport":8443,"rule":"R10","action":"block","direction":"in"},{"id":14,"time":"09:08:00","src":"198.51.100.47","dstport":8443,"rule":"R30","action":"allow","direction":"in"},{"id":15,"time":"09:08:40","src":"198.51.100.52","dstport":80,"rule":"R30","action":"allow","direction":"in"},{"id":16,"time":"09:08:47","src":"192.0.2.138","dstport":8080,"rule":"R10","action":"block","direction":"in"},{"id":17,"time":"09:08:54","src":"198.51.100.31","dstport":8443,"rule":"R30","action":"allow","direction":"in"},{"id":18,"time":"09:09:01","src":"192.0.2.132","dstport":443,"rule":"R10","action":"block","direction":"in"},{"id":19,"time":"09:09:05","src":"198.51.100.55","dstport":8080,"rule":"R30","action":"allow","direction":"in"},{"id":20,"time":"09:10:06","src":"198.51.100.46","dstport":443,"rule":"R30","action":"allow","direction":"in"},{"id":21,"time":"09:10:14","src":"192.0.2.44","dstport":443,"rule":"R10","action":"block","direction":"in"},{"id":22,"time":"09:10:23","src":"198.51.100.35","dstport":8443,"rule":"R30","action":"allow","direction":"in"},{"id":23,"time":"09:10:37","src":"198.51.100.37","dstport":443,"rule":"R30","action":"allow","direction":"in"},{"id":24,"time":"09:11:01","src":"198.51.100.49","dstport":443,"rule":"R30","action":"allow","direction":"in"},{"id":25,"time":"09:11:10","src":"198.51.100.41","dstport":443,"rule":"R30","action":"allow","direction":"in"},{"id":26,"time":"09:11:20","src":"192.0.2.44","dstport":443,"rule":"R10","action":"block","direction":"in"},{"id":27,"time":"09:11:40","src":"198.51.100.40","dstport":443,"rule":"R30","action":"allow","direction":"in"},{"id":28,"time":"09:12:06","src":"192.0.2.135","dstport":8443,"rule":"R10","action":"block","direction":"in"},{"id":29,"time":"09:12:11","src":"192.0.2.147","dstport":443,"rule":"R10","action":"block","direction":"in"},{"id":30,"time":"09:13:12","src":"192.0.2.120","dstport":80,"rule":"R10","action":"block","direction":"in"},{"id":31,"time":"09:13:15","src":"198.51.100.32","dstport":8443,"rule":"R30","action":"allow","direction":"in"},{"id":32,"time":"09:14:39","src":"198.51.100.56","dstport":8443,"rule":"R30","action":"allow","direction":"in"},{"id":33,"time":"09:14:47","src":"198.51.100.53","dstport":8080,"rule":"R30","action":"allow","direction":"in"}],"questions":[{"prompt":"Which rule actually blocked the client?","answer":"R10","why":"The broad subnet block matches before the exception.","choices":[]},{"prompt":"Which rule is the intended exception?","answer":"R20","why":"R20 names just this client and destination port.","choices":[]},{"prompt":"How many blocked attempts match the ticket?","answer":"2","why":"Count only rows for the requested source and service.","choices":[]},{"prompt":"Which change preserves the subnet block for other clients?","answer":"Move R20 above R10","why":"A specific exception must be evaluated before the general block.","choices":["Move R20 above R10","Delete R20","Disable R10","Allow the entire subnet"]}],"evidence":"Pin both blocked attempts by the trusted client to the requested service.","pins":[21,26],"hint":"src=192.0.2.44 dstport=443","port":443},{"project":"FirewallIQ","title":"The exception that stopped working","tool":"Policy & traffic","view":"Traffic log","system":"Linux","asset":"LNX-21","peer":"192.0.2.47","brief":"A trusted client at 192.0.2.47 should reach TCP 8443. Inspect the original log and test a narrower exception above the broad block. Rules are first match.","fields":["src","dstport","action","rule","direction"],"rows":[{"id":1,"time":"09:00:38","src":"198.51.100.38","dstport":443,"rule":"R30","action":"allow","direction":"in"},{"id":2,"time":"09:01:03","src":"198.51.100.52","dstport":443,"rule":"R30","action":"allow","direction":"in"},{"id":3,"time":"09:02:28","src":"198.51.100.58","dstport":443,"rule":"R30","action":"allow","direction":"in"},{"id":4,"time":"09:03:04","src":"192.0.2.132","dstport":443,"rule":"R10","action":"block","direction":"in"},{"id":5,"time":"09:03:37","src":"198.51.100.43","dstport":443,"rule":"R30","action":"allow","direction":"in"},{"id":6,"time":"09:04:04","src":"198.51.100.31","dstport":8080,"rule":"R30","action":"allow","direction":"in"},{"id":7,"time":"09:04:12","src":"198.51.100.56","dstport":443,"rule":"R30","action":"allow","direction":"in"},{"id":8,"time":"09:04:32","src":"192.0.2.126","dstport":443,"rule":"R10","action":"block","direction":"in"},{"id":9,"time":"09:05:08","src":"192.0.2.129","dstport":8443,"rule":"R10","action":"block","direction":"in"},{"id":10,"time":"09:05:26","src":"198.51.100.59","dstport":8080,"rule":"R30","action":"allow","direction":"in"},{"id":11,"time":"09:06:26","src":"198.51.100.41","dstport":80,"rule":"R30","action":"allow","direction":"in"},{"id":12,"time":"09:06:35","src":"192.0.2.150","dstport":443,"rule":"R10","action":"block","direction":"in"},{"id":13,"time":"09:07:13","src":"192.0.2.141","dstport":80,"rule":"R10","action":"block","direction":"in"},{"id":14,"time":"09:07:13","src":"198.51.100.55","dstport":443,"rule":"R30","action":"allow","direction":"in"},{"id":15,"time":"09:07:19","src":"198.51.100.44","dstport":443,"rule":"R30","action":"allow","direction":"in"},{"id":16,"time":"09:07:56","src":"192.0.2.123","dstport":8080,"rule":"R10","action":"block","direction":"in"},{"id":17,"time":"09:08:51","src":"198.51.100.34","dstport":8443,"rule":"R30","action":"allow","direction":"in"},{"id":18,"time":"09:08:51","src":"192.0.2.135","dstport":80,"rule":"R10","action":"block","direction":"in"},{"id":19,"time":"09:09:09","src":"192.0.2.147","dstport":443,"rule":"R10","action":"block","direction":"in"},{"id":20,"time":"09:09:45","src":"198.51.100.47","dstport":8443,"rule":"R30","action":"allow","direction":"in"},{"id":21,"time":"09:09:47","src":"192.0.2.144","dstport":8443,"rule":"R10","action":"block","direction":"in"},{"id":22,"time":"09:10:14","src":"192.0.2.47","dstport":8443,"rule":"R10","action":"block","direction":"in"},{"id":23,"time":"09:11:20","src":"192.0.2.47","dstport":8443,"rule":"R10","action":"block","direction":"in"},{"id":24,"time":"09:11:59","src":"198.51.100.50","dstport":8080,"rule":"R30","action":"allow","direction":"in"},{"id":25,"time":"09:12:09","src":"198.51.100.49","dstport":80,"rule":"R30","action":"allow","direction":"in"},{"id":26,"time":"09:12:13","src":"198.51.100.35","dstport":8080,"rule":"R30","action":"allow","direction":"in"},{"id":27,"time":"09:12:24","src":"198.51.100.32","dstport":8443,"rule":"R30","action":"allow","direction":"in"},{"id":28,"time":"09:12:32","src":"192.0.2.120","dstport":8443,"rule":"R10","action":"block","direction":"in"},{"id":29,"time":"09:12:56","src":"198.51.100.37","dstport":8080,"rule":"R30","action":"allow","direction":"in"},{"id":30,"time":"09:13:21","src":"198.51.100.53","dstport":8080,"rule":"R30","action":"allow","direction":"in"},{"id":31,"time":"09:13:41","src":"198.51.100.46","dstport":8443,"rule":"R30","action":"allow","direction":"in"},{"id":32,"time":"09:13:47","src":"198.51.100.40","dstport":443,"rule":"R30","action":"allow","direction":"in"},{"id":33,"time":"09:13:49","src":"192.0.2.138","dstport":8080,"rule":"R10","action":"block","direction":"in"}],"questions":[{"prompt":"Which rule actually blocked the client?","answer":"R10","why":"The broad subnet block matches before the exception.","choices":[]},{"prompt":"Which rule is the intended exception?","answer":"R20","why":"R20 names just this client and destination port.","choices":[]},{"prompt":"How many blocked attempts match the ticket?","answer":"2","why":"Count only rows for the requested source and service.","choices":[]},{"prompt":"Which change preserves the subnet block for other clients?","answer":"Move R20 above R10","why":"A specific exception must be evaluated before the general block.","choices":["Disable R10","Move R20 above R10","Allow the entire subnet","Delete R20"]}],"evidence":"Pin both blocked attempts by the trusted client to the requested service.","pins":[22,23],"hint":"src=192.0.2.47 dstport=8443","port":8443},{"project":"FirewallIQ","title":"The exception that stopped working","tool":"Policy & traffic","view":"Traffic log","system":"Linux","asset":"LNX-22","peer":"192.0.2.50","brief":"A trusted client at 192.0.2.50 should reach TCP 8883. Inspect the original log and test a narrower exception above the broad block. Rules are first match.","fields":["src","dstport","action","rule","direction"],"rows":[{"id":1,"time":"09:01:56","src":"192.0.2.120","dstport":80,"rule":"R10","action":"block","direction":"in"},{"id":2,"time":"09:02:02","src":"198.51.100.53","dstport":80,"rule":"R30","action":"allow","direction":"in"},{"id":3,"time":"09:02:24","src":"198.51.100.49","dstport":80,"rule":"R30","action":"allow","direction":"in"},{"id":4,"time":"09:02:36","src":"198.51.100.50","dstport":8080,"rule":"R30","action":"allow","direction":"in"},{"id":5,"time":"09:02:44","src":"192.0.2.126","dstport":443,"rule":"R10","action":"block","direction":"in"},{"id":6,"time":"09:03:11","src":"192.0.2.123","dstport":8443,"rule":"R10","action":"block","direction":"in"},{"id":7,"time":"09:03:36","src":"198.51.100.59","dstport":443,"rule":"R30","action":"allow","direction":"in"},{"id":8,"time":"09:03:53","src":"198.51.100.41","dstport":8080,"rule":"R30","action":"allow","direction":"in"},{"id":9,"time":"09:04:13","src":"198.51.100.46","dstport":8443,"rule":"R30","action":"allow","direction":"in"},{"id":10,"time":"09:04:24","src":"192.0.2.147","dstport":8080,"rule":"R10","action":"block","direction":"in"},{"id":11,"time":"09:04:30","src":"192.0.2.150","dstport":8080,"rule":"R10","action":"block","direction":"in"},{"id":12,"time":"09:05:30","src":"198.51.100.43","dstport":443,"rule":"R30","action":"allow","direction":"in"},{"id":13,"time":"09:06:08","src":"192.0.2.144","dstport":8443,"rule":"R10","action":"block","direction":"in"},{"id":14,"time":"09:06:20","src":"198.51.100.32","dstport":8443,"rule":"R30","action":"allow","direction":"in"},{"id":15,"time":"09:06:53","src":"192.0.2.129","dstport":80,"rule":"R10","action":"block","direction":"in"},{"id":16,"time":"09:07:45","src":"198.51.100.44","dstport":8080,"rule":"R30","action":"allow","direction":"in"},{"id":17,"time":"09:07:52","src":"198.51.100.55","dstport":443,"rule":"R30","action":"allow","direction":"in"},{"id":18,"time":"09:09:34","src":"198.51.100.58","dstport":8080,"rule":"R30","action":"allow","direction":"in"},{"id":19,"time":"09:09:39","src":"198.51.100.52","dstport":80,"rule":"R30","action":"allow","direction":"in"},{"id":20,"time":"09:09:56","src":"198.51.100.31","dstport":8443,"rule":"R30","action":"allow","direction":"in"},{"id":21,"time":"09:10:10","src":"198.51.100.56","dstport":443,"rule":"R30","action":"allow","direction":"in"},{"id":22,"time":"09:10:14","src":"192.0.2.50","dstport":8883,"rule":"R10","action":"block","direction":"in"},{"id":23,"time":"09:10:38","src":"198.51.100.35","dstport":80,"rule":"R30","action":"allow","direction":"in"},{"id":24,"time":"09:10:44","src":"192.0.2.135","dstport":443,"rule":"R10","action":"block","direction":"in"},{"id":25,"time":"09:10:52","src":"198.51.100.34","dstport":80,"rule":"R30","action":"allow","direction":"in"},{"id":26,"time":"09:11:20","src":"192.0.2.50","dstport":8883,"rule":"R10","action":"block","direction":"in"},{"id":27,"time":"09:12:12","src":"198.51.100.47","dstport":443,"rule":"R30","action":"allow","direction":"in"},{"id":28,"time":"09:12:36","src":"198.51.100.38","dstport":80,"rule":"R30","action":"allow","direction":"in"},{"id":29,"time":"09:12:37","src":"192.0.2.141","dstport":443,"rule":"R10","action":"block","direction":"in"},{"id":30,"time":"09:13:47","src":"192.0.2.138","dstport":443,"rule":"R10","action":"block","direction":"in"},{"id":31,"time":"09:13:48","src":"198.51.100.37","dstport":443,"rule":"R30","action":"allow","direction":"in"},{"id":32,"time":"09:13:53","src":"198.51.100.40","dstport":443,"rule":"R30","action":"allow","direction":"in"},{"id":33,"time":"09:14:34","src":"192.0.2.132","dstport":8080,"rule":"R10","action":"block","direction":"in"}],"questions":[{"prompt":"Which rule actually blocked the client?","answer":"R10","why":"The broad subnet block matches before the exception.","choices":[]},{"prompt":"Which rule is the intended exception?","answer":"R20","why":"R20 names just this client and destination port.","choices":[]},{"prompt":"How many blocked attempts match the ticket?","answer":"2","why":"Count only rows for the requested source and service.","choices":[]},{"prompt":"Which change preserves the subnet block for other clients?","answer":"Move R20 above R10","why":"A specific exception must be evaluated before the general block.","choices":["Disable R10","Move R20 above R10","Allow the entire subnet","Delete R20"]}],"evidence":"Pin both blocked attempts by the trusted client to the requested service.","pins":[22,26],"hint":"src=192.0.2.50 dstport=8883","port":8883}]];</script><script>"use strict";
+const $=q=>document.querySelector(q);
+const esc=s=>String(s).replace(/[&<>"']/g,k=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[k]));
+const colors={SentinelForge:["#047753","#e3f5ee"],NetSentinel:["#1959a5","#cfe3ff"],FirewallIQ:["#a84916","#fff0da"],DroidSentinel:["#6050ad","#eeeaff"],IoTGuard:["#066a82","#dff5fa"]};
+let deadline=0,timer=null;
+let lab=0,c,pins,selected,results,tab,group,minute,reverse,attempt,historyList,filter,finished;
+const progress={};
+function key(){return c.project+"-"+c.system+"-"+$("#variant").value}
+function tell(id,value){$(id).textContent=value}
+function scoreLine(){
+ let total=0,points=0;
+ for(const cases of labs)for(let i=0;i<cases.length;i++){
+  const k=cases[i].project+"-"+cases[i].system+"-"+i%3;
+  try{progress[k]??=JSON.parse(localStorage.getItem("desk-v1-"+k))}catch{}
+  if(Number.isFinite(progress[k])){total++;points+=progress[k]}
+ }
+ tell("#progress",total+" / "+labs.length*6+" cases completed"+(total?" · Best-score average "+Math.round(points/total)+"%":""));
+}
+function start(){
+ const v=Number($("#variant").value);
+ timed(false);
+ c=labs[lab][v+$("#platform").selectedIndex*3];
+ document.body.dataset.tool=c.project;
+ document.documentElement.style.setProperty("--tone",colors[c.project][0]);
+ document.documentElement.style.setProperty("--soft",colors[c.project][1]);
+ document.title=c.project+" | SOC practice";
+ pins=[];selected=null;minute=null;reverse=c.project!=="NetSentinel";historyList=[];filter=()=>true;finished=false;
+ $("#modules").innerHTML=labs.map(([item],i)=>'<button class="'+(lab===i?"on":"")+'">'+item.project+'</button>').join("");
+ [...$("#modules").children].forEach((b,i)=>b.onclick=()=>{if(i!==lab){lab=i;start()}});
+ tell("#kicker","SOC practice   /   "+c.system+"   /   Synthetic");
+ tell("#tool",c.tool);tell("#eventsTab",c.view);
+ tell("#caseNo","CASE "+c.project.slice(0,3).toUpperCase()+"–"+(v+1)+"   ·   "+c.system+"   ·   100 pts");
+ tell("#mobileBrief strong",c.title);tell("#mobileBrief p",c.brief);tell("#subject",c.title);tell("#brief",c.brief);
+ $("#pinTask").innerHTML="<strong>Evidence task · 20 pts</strong>"+esc(c.evidence);
+ $("#answers").hidden=false;$("#feedback").hidden=true;$("#searchList").hidden=true;
+ $("#query").value=c.project==="SentinelForge"?"index=auth":"";
+ $("#query").placeholder=c.project==="NetSentinel"?"Display filter, e.g. tcp.stream == 4":"Search by keyword or field=value";
+ $("#note").value="";$("#period").value="0";tell("#missing","");
+ $("#qs").innerHTML=c.questions.map((q,i)=>'<label>'+(i+1)+'. '+esc(q.prompt)+(q.choices.length?'<select required><option value="">Choose an answer</option>'+q.choices.map(a=>'<option>'+esc(a)+'</option>').join("")+'</select>':'<input required maxlength="120" autocomplete="off" placeholder="Your answer">')+'</label>').join("");
+ $("#assessment").scrollTop=0;
+ special();run();update();scoreLine();
+}
+function next(){
+ const i=Number($("#variant").value)+1;
+ $("#variant").value=String(i%3);
+ if(i===3)$("#platform").selectedIndex=1-$("#platform").selectedIndex;
+ start();window.scrollTo(0,0);
+}
+$("#platform").onchange=$("#variant").onchange=start;$("#new").onclick=next;
+function parseQuery(input){
+ const parts=input.trim().split("|").map(s=>s.trim());
+ if(parts.length>2)throw Error("Only one stats command is supported.");
+ let by="";
+ const fields=Object.keys(c.rows[0]);
+ if(parts.length===2){
+  const m=parts[1].match(/^stats\s+count\s+by\s+(\w+)$/i);
+  if(!m||!fields.includes(m[1]))throw Error("Use | stats count by FIELD with a listed field.");
+  by=m[1];
+ }
+ const text=parts[0].replace(/\s*(==|!=|=)\s*/g,"$1");
+ const tests=text.split(/\s+/).filter(x=>x&&!/^(and|&&|search|\*)$/i.test(x)).map(token=>{
+  const m=token.match(/^([\w.]+)(==|!=|=)([^=]+)$/);
+  if(!m){
+   if(/[=<>]/.test(token)||/^or$/i.test(token))throw Error("Use field=value or field!=value. Spaces mean AND.");
+   return r=>Object.values(r).some(v=>String(v).toLowerCase().includes(token.toLowerCase()));
+  }
+  const [,raw,op,item]=m;
+  const field=({"ip.src":"src","ip.dst":"dst","tcp.stream":"stream","tcp.dstport":"dstport","tcp.srcport":"srcport","tcp.flags.reset":"flags","ip.addr":"src","tcp.port":"srcport"})[raw]||raw;
+  if(!fields.includes(field))throw Error("Unknown field “"+raw+"”. Check the field guide.");
+  const val=item.replace(/^"|"$/g,"").toLowerCase();
+  return r=>{
+   const values=raw==="ip.addr"?[r.src,r.dst]:raw==="tcp.port"?[r.srcport,r.dstport]:raw==="tcp.flags.reset"?[Number(r.flags.includes("RST"))]:[r[field]];
+   const match=values.some(x=>val==="*"||String(x).toLowerCase()===val);
+   return op==="!="?!match:match;
+  };
+ });
+ return {by,check:r=>tests.every(test=>test(r))};
+}
+const at=r=>Number(r.time.slice(3,5));
+function run(){
+ const q=$("#query").value.trim();
+ let parsed;
+ try{parsed=parseQuery(q)}catch(err){tell("#error",err.message+" Previous results retained.");return}
+ tell("#error","");$("#searchList").hidden=true;
+ if(q)historyList=[q,...historyList.filter(x=>x!==q)].slice(0,6);
+ const full=c.rows.filter(r=>at(r)*60>=Number($("#period").value)&&filter(r)&&parsed.check(r));
+ results=full.filter(r=>minute===null||at(r)===minute);
+ const buckets=Array.from({length:15},(_,i)=>full.filter(r=>at(r)===i).length);
+ const max=Math.max(...buckets,1);
+ $("#hist").innerHTML=buckets.map((n,i)=>'<button class="'+(minute===i?"on":"")+'" title="09:'+String(i).padStart(2,"0")+' UTC · '+n+' records" aria-label="Minute '+i+', '+n+' records"><span>'+(n||"")+'</span><i style="height:'+n/max*75+'%"></i></button>').join("");
+ [...$("#hist").children].forEach((b,i)=>b.onclick=()=>{minute=minute===i?null:i;run()});
+ $("#axis").innerHTML=buckets.map((n,i)=>'<span>'+(i%3===0?"09:"+String(i).padStart(2,"0"):"")+'</span>').join("");
+ tell("#count",results.length+" / "+c.rows.length+" records");
+ tell("#window",minute===null?"09:"+String(Number($("#period").value)/60).padStart(2,"0")+"–09:15 UTC":"09:"+String(minute).padStart(2,"0")+" UTC · click bar to undo");
+ tell("#group","1 minute per bar");
+ group=parsed.by||c.fields[0];tab=parsed.by?"stats":"events";
+ selected=null;render();
+}
+function query(value){
+ $("#query").value=value;minute=null;run();
+}
+function refine(f,v){
+ const base=$("#query").value.split("|")[0].trim();
+ query((base+" "+f+"="+v).trim());
+}
+$("#search").onsubmit=e=>{e.preventDefault();minute=null;run()};
+$("#period").onchange=()=>{minute=null;run()};
+$("#reset").onclick=()=>{$("#period").value="0";filter=()=>true;special();query("")};
+$("#example").onclick=()=>query(c.hint);
+$("#history").onclick=()=>{
+ const list=$("#searchList");list.hidden=!list.hidden;
+ list.innerHTML=historyList.map(q=>"<button>"+esc(q)+"</button>").join("")||"No searches yet";
+ [...list.children].forEach(b=>b.onclick=()=>query(b.textContent));
+};
+function fieldPanel(){
+ const el=$("#fields");
+ el.innerHTML='<h3>Fields</h3>'+c.fields.map(f=>{
+  const values=[...new Set(results.map(r=>r[f]))];
+  return '<details><summary>'+f+'<span>'+values.length+'</span></summary>'+values.map(v=>'<button data-field="'+f+'" data-value="'+esc(v)+'">'+esc(v)+' ('+results.filter(r=>r[f]===v).length+')</button>').join("")+'<button data-by="'+f+'">Count by '+f+'</button></details>';
+ }).join("");
+ el.onclick=e=>{
+  const {field,value,by}=e.target.dataset;
+  if(field)refine(field,value);
+  if(by)query($("#query").value.split("|")[0].trim()+" | stats count by "+by);
+ };
+}
+function displayRows(){
+ if(tab==="pins")return c.rows.filter(r=>pins.includes(r.id));
+ return reverse?results.slice().reverse():results;
+}
+function render(){
+ fieldPanel();tell("#pinsTab","Pinned ("+pins.length+")");
+ for(const id of ["events","stats","pins"])$("#"+id+"Tab").classList.toggle("on",id===tab);
+ const rows=displayRows(),siem=c.project==="SentinelForge";
+ const table=$("#table"),detail=$("#detail");
+ tell("#sort",tab==="stats"?"Count ↓":reverse?"Time ↓":"Time ↑");
+ $("#sort").disabled=tab!=="events";
+ if(selected===null)$(".scroller").scrollTop=0;
+ if(tab==="stats"){
+  const counts=new Map();
+  for(const r of rows)counts.set(r[group],(counts.get(r[group])||0)+1);
+  table.innerHTML='<thead><tr><th>'+group+'</th><th>Count</th><th>Share</th></tr></thead><tbody>'+[...counts].sort((a,b)=>b[1]-a[1]).map(([name,n])=>'<tr><td><button data-stat="'+esc(name)+'">'+esc(name)+'</button></td><td>'+n+'</td><td>'+Math.round(n*100/rows.length)+'%</td></tr>').join("")+'</tbody>';
+  detail.innerHTML='Group by <select id="by" aria-label="Statistics field">'+c.fields.map(f=>'<option>'+f+'</option>').join("")+'</select> &nbsp; Choose a value to see its records.';
+  if(!c.fields.includes(group))$("#by").add(new Option(group,group));$("#by").value=group;$("#by").onchange=()=>query($("#query").value.split("|")[0]+"| stats count by "+$("#by").value);
+  return;
+ }
+ if(!rows.length){table.innerHTML="";tell("#detail",tab==="pins"?"Pin records to add them here.":"No matching records. Clear filters or expand the time range.");return}
+ if(!rows.some(r=>r.id===selected))selected=rows[0].id;
+ const cols=siem?["Event"]:c.fields;
+ table.innerHTML='<thead><tr><th>Evidence</th><th>Time (UTC)</th>'+cols.map(f=>'<th>'+f+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>{
+  const marked=pins.includes(r.id);
+  const cells=siem?'<td class="raw">'+c.fields.map(f=>'<b>'+f+'=</b>'+esc(r[f])).join(" ")+'</td>':cols.map(f=>'<td>'+esc(r[f])+'</td>').join("");
+  return '<tr data-id="'+r.id+'" class="'+(selected===r.id?"selected ":"")+(r.flags==="RST,ACK"?"reset":"")+'"><td><button class="pin '+(marked?"on":"")+'" aria-pressed="'+marked+'" data-pin="'+r.id+'" '+(finished?"disabled":"")+'>'+(marked?"✓ ":"+ ")+r.id+'</button></td><td><button data-read="'+r.id+'">'+r.time+'</button></td>'+cells+'</tr>';
+ }).join("")+'</tbody>';
+ const r=rows.find(x=>x.id===selected);
+ detail.innerHTML='<div class="between"><b>Record #'+r.id+' · '+r.time+' UTC</b><button id="follow" class="link">'+({NetSentinel:"Follow TCP stream",SentinelForge:"Show this user",DroidSentinel:"Show this app",FirewallIQ:"Show this source",IoTGuard:"Show this client"})[c.project]+'</button></div><pre>'+esc(Object.entries(r).map(([f,v])=>f+"="+v).join("   "))+'</pre>';
+ $("#follow").onclick=()=>{
+  const f=({NetSentinel:"stream",SentinelForge:"user",DroidSentinel:"package",FirewallIQ:"src",IoTGuard:"client"})[c.project];
+  $("#period").value="0";filter=()=>true;special();query(f+"="+r[f]);
+ };
+}
+$("#table").onclick=e=>{
+ const {pin,stat}=e.target.dataset;
+ if(stat!==undefined)return refine(group,stat);
+ const tr=e.target.closest("tr[data-id]");if(!tr)return;
+ selected=Number(tr.dataset.id);
+ if(pin&&!finished){
+  if(pins.includes(selected))pins=pins.filter(x=>x!==selected);
+  else if(pins.length===2){tell("#error","Two records pinned. Unpin one before adding another.");return}
+  else pins.push(selected);
+  tell("#error","");update();
+ }
+ render();
+};
+for(const id of ["events","stats","pins"])$("#"+id+"Tab").onclick=()=>{tab=id;render()};
+$("#sort").onclick=()=>{reverse=!reverse;render()};
+function special(){
+ const box=$("#special");box.replaceChildren();
+ if(c.project==="FirewallIQ"){
+  box.innerHTML='<div class="between"><b>Sandbox rules · TCP inbound</b><button id="move">Move R20 up ↑</button></div><div id="rules"></div><div class="specialLine"><b>Test packet</b><select id="src" aria-label="Test source"><option>'+c.peer+'</option><option>192.0.2.201</option><option>198.51.100.5</option></select><select id="port" aria-label="Test port"><option>'+c.port+'</option><option>80</option></select><button id="trace">Trace</button></div><p id="verdict"></p>';
+  let exceptionFirst=false;
+  function trace(){
+   const src=$("#src").value,port=Number($("#port").value);
+   const rules=[["R10","BLOCK","192.0.2.0/24","any",src.startsWith("192.0.2.")],["R20","ALLOW",c.peer,c.port,src===c.peer&&port===c.port],["R30","ALLOW","other","any",true]];
+   if(exceptionFirst)[rules[0],rules[1]]=[rules[1],rules[0]];
+   const hit=rules.find(r=>r[4]);
+   $("#rules").innerHTML=rules.map(r=>'<div class="rule">'+r.slice(0,4).map((x,i)=>'<span>'+(i===0&&r===hit?"› ":"")+x+'</span>').join("")+'</div>').join("");
+   tell("#verdict","Test result · "+hit[0]+" → "+hit[1]+". Original log stays unchanged.");
+  }
+  $("#move").onclick=()=>{exceptionFirst=!exceptionFirst;tell("#move",exceptionFirst?"Restore order":"Move R20 up ↑");trace()};
+  $("#trace").onclick=$("#src").onchange=$("#port").onchange=trace;trace();
+ }else if(c.project==="IoTGuard"){
+  box.innerHTML='<div class="specialLine"><b>Topic subscription</b><input id="topic" value="lab/#" aria-label="Topic pattern"><button id="subscribe">Apply</button></div><svg viewBox="0 0 600 70" preserveAspectRatio="none" aria-label="Temperature series"></svg><p id="sensor"></p>';
+  function apply(){
+   const parts=$("#topic").value.trim().split("/");
+   if(parts.some((v,i)=>!v||v.includes("#")&&(v!=="#"||i!==parts.length-1)||v.includes("+")&&v!=="+")){
+    tell("#sensor","Use + for one level and # only as a complete final level.");return;
+   }
+   filter=r=>{
+    const values=r.topic.split("/");
+    return parts.every((p,i)=>p==="#"||i<values.length&&(p==="+"||p===values[i]))&&(parts.at(-1)==="#"||values.length===parts.length);
+   };
+   const values=c.rows.filter(filter).map(r=>r.temp);
+   const graph=$("#special svg");
+   graph.innerHTML='<polyline fill="none" stroke="#64edce" stroke-width="2.5" points="'+values.map((v,i)=>i*600/Math.max(1,values.length-1)+","+(68-v*4)).join(" ")+'"/>';
+   tell("#sensor",values.length?values.length+" messages in subscription · temperature "+Math.min(...values)+"–"+Math.max(...values)+" °C · before search filters":"No messages in subscription.");
+   minute=null;run();
+  }
+  $("#subscribe").onclick=apply;apply();
+ }else if(c.project==="DroidSentinel"){
+  box.innerHTML='<div class="specialLine"><b>App permissions</b><select id="package" aria-label="Package"><option value="">All packages</option>'+[...new Set(c.rows.map(r=>r.package))].sort().map(p=>'<option>'+p+'</option>').join("")+'</select></div><pre id="grants">Choose an app to inspect grant states for the personal profile.</pre>';
+  $("#package").onchange=()=>{
+   const pkg=$("#package").value;
+   filter=r=>!pkg||r.package===pkg;
+   tell("#grants",pkg?c.rows.filter(filter).map(r=>r.permission+" → "+r.result).join("    "):"All apps · personal profile");
+   query("");
+  };
+ }else if(c.project==="NetSentinel"){
+  box.innerHTML='<div class="specialLine"><b>Display filters</b><button data-q="tcp.flags.reset == 1">Resets</button><button data-q="flags=SYN">SYN only</button><button data-q="ip.addr == '+c.peer+'">Client conversation</button></div><p>Choose a packet and follow its TCP stream in the details pane below the packet list.</p>';
+  box.querySelectorAll("button").forEach(b=>b.onclick=()=>query(b.dataset.q));
+ }
+}
+function answers(){return [...document.querySelectorAll("#qs input,#qs select")].map(x=>x.value.trim())}
+function update(){
+ const filled=answers().filter(Boolean).length+Number(pins.length===2);
+ tell("#done",filled+" / 5 tasks");$("progress").value=filled;
+ $("#pinList").innerHTML=pins.map(x=>'<button data-remove="'+x+'" '+(finished?"disabled":"")+'>Record #'+x+(finished?"":" ×")+'</button>').join("");
+ $("#pinList").querySelectorAll("button").forEach(b=>b.onclick=()=>{pins=pins.filter(n=>n!==Number(b.dataset.remove));update();render()});
+ tell("#missing","");
+}
+$("#qs").oninput=update;$("#qs").onchange=update;
+function grade(){
+ const a=answers();
+ const checks=c.questions.map((q,i)=>q.answer.toLowerCase()===a[i].toLowerCase());
+ const valid=pins.filter(x=>c.pins.includes(x)).length;
+ const score=checks.filter(Boolean).length*20+valid*10;
+ return {project:c.project,case:key(),system:c.system,synthetic:true,score,checks,valid,
+  evidence:pins.map(n=>c.rows[n-1]),expected:c.pins.map(n=>c.rows[n-1]),answers:a,
+  review:c.questions,note:$("#note").value.trim()};
+}
+function timed(enable){
+ clearInterval(timer);
+ deadline=enable?Date.now()+300000:0;
+ for(const b of document.querySelectorAll("#modules button,#platform,#variant,#new,#guide"))b.disabled=enable;
+ $("#example").hidden=enable;
+ $("#exam").disabled=enable;
+ tell("#exam",enable?"05:00 remaining":"◷  5 min test");
+ if(enable){
+  timer=setInterval(()=>{
+   const left=Math.ceil((deadline-Date.now())/1000);
+   if(left<=0){submit(true);return}
+   tell("#exam",String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0")+" remaining");
+  },250);
+ }
+}
+$("#exam").onclick=()=>$("#examStart").showModal();
+$("#cancelExam").onclick=()=>$("#examStart").close();
+$("#begin").onclick=()=>{$("#examStart").close();start();timed(true);window.scrollTo(0,0)};
+$("#answers").onsubmit=e=>{e.preventDefault();submit(Boolean(deadline&&Date.now()>=deadline))};
+function submit(expired){
+ if(finished)return;
+ if(!expired&&(pins.length!==2||answers().some(x=>!x))){tell("#missing","Pin two records and answer all four questions first.");return}
+ attempt=grade();
+ attempt.mode=deadline?"timed":"practice";
+ attempt.timedOut=expired;
+ if(deadline)attempt.secondsUsed=Math.min(300,300-Math.ceil((deadline-Date.now())/1000));
+ timed(false);finished=true;update();render();
+ progress[key()]=Math.max(attempt.score,progress[key()]||0);
+ try{localStorage.setItem("desk-v1-"+key(),String(progress[key()]))}catch{}
+ scoreLine();$("#answers").hidden=true;$("#feedback").hidden=false;
+ $("#feedback").innerHTML=(expired?"<b>Time expired</b>":attempt.mode==="timed"?"<b>Timed test · "+attempt.secondsUsed+" s</b>":"")+'<h3>'+attempt.score+' / 100</h3><p>Evidence · '+attempt.valid+' of 2 correct. Expected '+c.pins.map(id=>"#"+id+" ("+c.rows[id-1].time+")").join(" and ")+'.</p>'+
+ c.questions.map((q,i)=>'<p><b class="'+(attempt.checks[i]?"ok":"bad")+'">'+(attempt.checks[i]?"✓":"✕")+" "+(i+1)+". "+esc(q.prompt)+'</b><br>Your answer · '+esc(attempt.answers[i]||"Unanswered")+'<br>Expected · <b>'+esc(q.answer)+'</b><br>'+esc(q.why)+'</p>').join("")+
+ '<button id="export" class="full">Download debrief (JSON)</button><button class="full" id="retry">Retry case</button><button id="continue" class="primary full">Next case →</button>';
+ tell("#done",attempt.score+" / 100");
+ $("#retry").onclick=start;$("#continue").onclick=next;
+ $("#export").onclick=()=>{
+  const link=document.createElement("a");
+  link.download=key()+"-debrief.json";link.href=URL.createObjectURL(new Blob([JSON.stringify(attempt,null,2)],{type:"application/json"}));
+  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000);
+ };
+ $("#assessment").scrollTop=0;
+ if(window.innerWidth<=930)$("#assessment").scrollIntoView();
+};
+$("#guide").onclick=()=>{
+ $("#instructions").innerHTML='<p>Read the ticket. Search the local evidence and select a timestamp to inspect its fields. Use the + button to pin exactly two records. The Pinned tab keeps them visible across searches.</p><p><b>Search subset</b><br>Keywords match inside values. Combine exact field=value terms with spaces. Use field!=value to exclude. Choose a histogram bar to isolate a minute, or choose it again to undo.</p><p><b>Fields</b><br>'+Object.keys(c.rows[0]).join(", ")+'</p><p><b>Example</b><br><code>'+esc(c.hint)+'</code></p><p>Use <code>| stats count by field</code> for grouped totals. This is a training subset and does not execute arbitrary SPL or shell commands.</p><p>Each answer earns 20 points. Each correct evidence record earns 10. Submit to review your reasoning. Notes are optional and appear only in the downloaded debrief.</p><p>Switching cases, projects or operating systems resets the attempt. Best scores stay in this browser when local storage is available. The case clock is fixed at 09:00–09:15 UTC. Host labels describe fictional environments. No live data enters this exercise.</p>';
+ $("#manual").showModal();
+};
+$("#close").onclick=()=>$("#manual").close();
+start();
+</script>
+</body></html>

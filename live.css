@@ -1,0 +1,32 @@
+.live .symbol{font-size:24px}
+.live .stat strong{font-size:clamp(21px,2.2vw,32px)}
+.live #plot{width:100%;height:202px;display:block;margin-bottom:10px}
+.live .legend .open{background:#57efbd}.live .legend .all{background:#67dafa}
+.live #scale{margin-left:auto;font:13px var(--mono)}
+.live #limit{width:100%;padding:12px;border:1px solid #43657a;background:#091927;border-radius:8px;margin:9px 0 14px;font:18px var(--mono)}
+.live #limit:focus{border-color:#67dafa}
+.live #rule{font-size:14px;line-height:1.5;color:#7dffcf;margin-top:14px}
+.live .activity{margin-top:20px;padding:22px}
+.live #log{padding:0;list-style:none;margin-bottom:0}
+.live li{font:14px/1.6 var(--mono);padding:10px 0;border-top:1px solid var(--rule);color:var(--muted)}
+.live .warn,.live #rule.warn{color:#ffca72}
+.live .hint,.live .pager{line-height:1.6}
+.live #records td:last-child{text-align:left}
+.live #notice{min-height:44px}
+@media(max-width:530px){.live .bar{gap:8px}.live .stat strong{font-size:19px}.live .stat{font-size:12px}.live .caps{letter-spacing:.3px}}
+@media(max-width:380px){.live .heading{flex-wrap:wrap}.live h1{font-size:25px}}
+:root{--blue:ACCENT}
+.sources,.source>div,.step{display:flex;align-items:center;gap:14px}
+.sources{padding:19px 24px;gap:32px}
+.source{min-width:0;flex:1}
+.source label{color:var(--muted);display:block;font-weight:600;margin-bottom:8px}
+.source select{flex:1;min-width:0;width:100%;height:43px}
+.source button{white-space:nowrap;height:43px}
+#run{color:var(--blue);border-color:var(--blue)}
+.step{padding:13px 18px;margin:12px 0 18px;line-height:1.5}
+#mode{color:var(--blue);white-space:nowrap;font:600 14px var(--mono)}
+#message{color:#d7e6ef}
+#find{width:calc(100% - 40px);margin:0 20px 16px;background:var(--control);padding:12px;border:1px solid var(--rule);border-radius:9px}
+#find:focus{border-color:var(--blue)}
+@media(max-width:850px){.sources,.step{flex-direction:column;align-items:stretch;gap:14px;padding:14px}.source>div{gap:8px}.source button{font-size:12px;padding:0 8px}.source select{font-size:13px;padding:0 6px}.live .heading{flex-wrap:wrap}.live h1{font-size:26px}}
+@media(max-width:740px){header .bar{height:auto;min-height:62px;flex-wrap:wrap;padding-block:10px}header nav{height:36px}header nav a{font-size:12px}}

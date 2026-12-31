@@ -1,0 +1,97 @@
+*{box-sizing:border-box}
+:root{--bg:#edf2f6;--ink:#172d42;--sub:#54697d;--line:#d5dfe8;--nav:#122737;--tone:#155ab3;--soft:#e4efff;--glow:#72ccff;--mono:Consolas,"Courier New",monospace}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI",Arial,sans-serif}
+.SentinelForge{--tone:#08744b;--soft:#e0f5e9;--nav:#15282d;--glow:#82ee9c}
+.FirewallIQ{--tone:#b04513;--soft:#fff0dc;--nav:#213245;--glow:#ffb775}
+.DroidSentinel{--tone:#5945aa;--soft:#efeafd;--nav:#241f43;--glow:#c1b4ff;--bg:#f2f2fa}
+.IoTGuard{--tone:#006d72;--soft:#dcf4f0;--nav:#0c323b;--glow:#79ecd6;--bg:#eaf3f3}
+button,select,input,textarea,a{color:inherit;font:inherit}
+button,select,input,textarea{background:white;border:1px solid #b9c9d5;padding:8px 12px;border-radius:6px;min-width:0}
+button,select,a{cursor:pointer;font-weight:600}
+button:hover,select:hover{border-color:var(--tone);background:var(--soft)}button:disabled{cursor:default;opacity:.5}
+button:focus-visible,a:focus-visible,input:focus,select:focus,tr:focus-visible,textarea:focus{outline:2px solid #32a7f0;outline-offset:1px}
+button.primary{color:white;background:var(--tone);border-color:var(--tone)}
+button.primary:hover{filter:brightness(1.12)}
+header,nav,.brand,.tools,.line,.row,#guide{display:flex;align-items:center}
+header{padding:0 3%;color:white;background:var(--nav);min-height:66px;gap:32px}
+nav{align-self:stretch;gap:2px}
+.brand{font-size:21px;gap:9px;letter-spacing:-.8px}.brand svg{color:var(--glow);width:32px}
+header button,header a{color:#dce6f1;background:none;border:0;padding:10px 13px;white-space:nowrap;text-decoration:none}
+nav button{height:100%;border-radius:0;border-bottom:3px solid transparent;padding-top:13px}
+nav button.active,header button:hover,header a:hover{background:#ffffff10;border-color:var(--glow);color:white}
+.tools{margin-left:auto;gap:4px}.tools button{border:1px solid #ffffff50;padding:7px 11px;color:var(--glow)}
+main{width:min(94%,1540px);margin:auto}
+.line,.row{gap:10px;flex-wrap:wrap}.line,#guide{justify-content:space-between}
+.heading{margin:26px 0 20px}
+h1,h2,h3,p{margin:0}h1{font-size:30px;letter-spacing:-1px;line-height:1.3}h2{font-size:18px;letter-spacing:-.4px}h3{font-size:15px}
+p{color:var(--sub);margin:8px 0;line-height:1.6}
+.eyebrow,#guide small{font:600 12px var(--mono);letter-spacing:1.4px;color:var(--tone);text-transform:uppercase}
+#tag,.pill{font-size:12px;font-weight:600;background:var(--soft);color:var(--tone);display:inline-block;padding:4px 8px;border-radius:5px}
+.good{color:#066648;background:#dcf5e8}.bad{color:#ad322a;background:#ffe6e4}.warn{color:#904700;background:#ffedcb}
+#guide{border-left:4px solid var(--tone);padding:14px 18px;gap:15px;flex-wrap:wrap}#guide p{margin:3px 0}
+#alert{background:#fff2d9;color:#713300;border:1px solid #e9cd9b;padding:12px;margin:12px 0;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+.box{background:white;border-radius:9px;border:1px solid var(--line);box-shadow:0 2px 4px #24344206;margin-bottom:15px;min-width:0;overflow:hidden}
+.pad{padding:16px 19px}
+small,footer{color:var(--sub);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:14px}
+article{display:grid;padding:15px 19px}article strong{font-size:28px;letter-spacing:-1px}article span{color:var(--tone);font-size:13px}
+.scroll{overflow:auto;max-height:440px}
+table{width:100%;border-collapse:separate;border-spacing:0;white-space:nowrap;text-align:left;font:13px/1.55 var(--mono)}
+th{font:600 13px "Segoe UI",sans-serif;background:#f5f8fa;color:#425971;position:sticky;z-index:1;top:0}
+td,th{padding:10px 14px;border-bottom:1px solid #e4ebef}
+td button,.sm{font:600 13px "Segoe UI",sans-serif;padding:5px 9px}
+tr[data-id]{cursor:pointer}
+tr[data-id]:hover,tr.chosen{background:var(--soft)}
+tr.chosen td:first-child{box-shadow:inset 4px 0 var(--tone)}
+.split{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);gap:16px;align-items:start}
+.side{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;align-items:start}
+.side .stack{display:grid;gap:6px}.stack button{text-align:left;overflow-wrap:anywhere;border:none}
+.stack button.active{color:var(--tone);background:var(--soft)}
+.pair{padding:9px 0;display:grid;grid-template-columns:112px minmax(0,1fr);gap:7px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+code,pre{font:13px/1.65 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
+pre{padding:15px;background:#112734;color:#c7e2f1;border-radius:6px;margin:9px 0}
+.flex{flex:1;min-width:140px}form{margin:0}
+textarea{width:100%;min-height:92px;margin:9px 0}
+footer{padding:10px 0 24px}
+dialog{border:none;width:min(490px,94%);padding:24px;border-radius:12px;color:var(--ink)}
+dialog::backdrop{background:#0e2437aa}#close{float:right;padding:0 8px;font-size:23px}
+.chart{background:repeating-linear-gradient(0deg,#dfebef 0 1px,transparent 1px 25%);display:flex;gap:4px;height:100px;align-items:end;margin-top:14px}
+.chart button{border:none;padding:0 0 2px;border-radius:3px 3px 0 0;color:white;background:var(--tone);font:12px var(--mono);flex:1;min-height:3px}
+.chart button:hover{filter:brightness(1.4)}
+.axis{display:flex;justify-content:space-between;font:12px var(--mono);margin:6px 0;color:var(--sub)}
+.NetSentinel .trace td{padding:5px 12px}
+.NetSentinel .trace tr:not(.chosen){background:#eaf8f1}
+.NetSentinel .trace tr.abnormal:not(.chosen){background:#ffe5e4}
+.NetSentinel .trace tr.dns:not(.chosen){background:#e9f0ff}
+.NetSentinel .trace tr.chosen{background:#1c548d;color:white}
+.NetSentinel .trace tr:hover{filter:brightness(.94)}
+.NetSentinel .trace .scroll{max-height:355px}
+.NetSentinel details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;font-weight:600}
+.DroidSentinel .box{border-radius:15px}
+.DroidSentinel .avatar{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--soft);color:var(--tone);font-size:24px;font-weight:700}
+.IoTGuard svg.plot{display:block;width:100%;height:170px;background:repeating-linear-gradient(0deg,#dfebef 0 1px,transparent 1px 25%)}
+.banner{background:var(--nav);color:white;padding:18px 20px;border-radius:9px;margin:0 0 15px}.banner p,.banner small{color:#c4d5e2}
+@media(max-width:1110px){header{gap:12px;flex-wrap:wrap;padding-block:9px}nav{order:3;width:100%;overflow:auto}nav button{padding:8px 10px;flex:none}.tools{gap:0}.tools a{padding:5px 8px}}
+@media(max-width:830px){.split,.side{grid-template-columns:1fr;gap:0}.side .stack{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}.cards{grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.cards article{margin:0;padding:12px}.heading{margin-top:16px}.pad{padding:13px}article strong{font-size:24px}.tools{margin:0}.controls{gap:6px}.controls>*{font-size:12px;padding:7px}.line{gap:8px}.pair{grid-template-columns:95px 1fr}#guide{padding:12px}.row{gap:7px}h1{font-size:26px}}
+.banner button{background:var(--glow);border-color:var(--glow);color:#122737}
+.chart button{position:relative;font-size:0}
+.chart button:before{content:attr(data-total);position:absolute;top:-16px;left:0;right:0;font:11px var(--mono);color:var(--sub)}
+.chart{margin-top:26px}
+#theme{border:0;font-size:17px}
+body.dark{color-scheme:dark;--ink:#e2edf5;--sub:#a8bacc;--bg:#08121d;--line:#263b4e;--soft:color-mix(in srgb,var(--glow) 12%,#0b1c2b);--tone:var(--glow)}
+.dark .box,.dark dialog{background:#102030}
+.dark input,.dark select,.dark textarea,.dark main button,.dark dialog button{background:#162d40;border-color:#355069}
+.dark main button:hover,.dark .stack button.active{background:var(--soft);border-color:var(--glow)}
+.dark button.primary,.dark .banner button,.dark .chart button{background:var(--glow);color:#102030}
+.dark .chart button{font-size:0}
+.dark th{background:#1c3144;color:#bfd2e1}
+.dark td,.dark th{border-color:var(--line)}
+.dark .bad{background:#4d2829;color:#ffada3}.dark .warn{background:#473921;color:#ffd288}.dark .good{background:#14403a;color:#7ce9bc}
+.dark .chart,.dark svg.plot{background:repeating-linear-gradient(0deg,#24384a 0 1px,transparent 1px 25%)}
+.dark pre{background:#071522}
+.NetSentinel.dark .trace tr:not(.chosen){background:#103033}
+.NetSentinel.dark .trace tr.dns:not(.chosen){background:#172b48}
+.NetSentinel.dark .trace tr.abnormal:not(.chosen){background:#4b282b}
+.IoTGuard.dark polyline{stroke:var(--glow)}
+@media(max-width:540px){header .tools{width:100%;justify-content:space-between}.tools button,.tools a{padding:6px;font-size:13px}.heading .controls{gap:5px}.heading .controls>*{padding:6px 5px;font-size:11px}.side .stack{grid-template-columns:1fr 1fr}.sm{font-size:12px}nav{max-width:100%}#app input{max-width:100%}header{gap:6px}button,select{padding:7px 8px}.banner{padding:13px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}

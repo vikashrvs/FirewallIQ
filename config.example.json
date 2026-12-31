@@ -1,0 +1,1 @@
+{"packet":{"src":"192.0.2.8","dst":"192.0.2.9","port":443,"protocol":"tcp","direction":"in","state":"new"},"policy":{"default":"deny","rules":[{"match":{"state":"established"},"action":"allow"},{"match":{"src":"192.0.2.0/24","port":443,"protocol":"tcp","direction":"in"},"action":"allow"}]}}

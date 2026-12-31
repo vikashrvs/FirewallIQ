@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>PROJECT · Analyst workspace</title><style>/*STYLE*/</style></head>
+<body class="PROJECT">
+<header><strong class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 11 16 3l13 8-13 8zM3 17l13 8 13-8M3 23l13 8 13-8" fill="none" stroke="currentColor" stroke-width="2.8"/></svg>PROJECT</strong>
+<nav id="nav"></nav>
+<div class="tools"><button id="theme" title="Toggle light and dark theme" aria-label="Switch color theme">☼</button><button id="walk">Demo guide</button><a id="monitor" href="MONITOR.md">Monitor</a><a id="exam" href="assessment.html" target="_blank" rel="noopener">SOC test ↗</a></div></header>
+<main>
+<div class="line heading"><div><div class="eyebrow" id="label"></div><h1 id="title"></h1></div>
+<div class="row controls"><span id="tag">Synthetic</span><select id="os" aria-label="Simulation host"><option>Windows</option><option>Linux</option></select><button id="reset">Reset</button><button id="download" class="primary">↓ Export JSON</button></div></div>
+<div id="guide" class="box" hidden></div>
+<div id="alert" role="status" hidden></div>
+<div id="app"></div>
+<footer class="line"><span id="limits"></span><span>PROJECT · Local workspace</span></footer>
+</main>
+<dialog id="modal"><button id="close" aria-label="Close">×</button><section id="inside"></section></dialog>
+<script>const project="PROJECT", sets=/*SETS*/;</script>
+<script>/*COMMON*/
+/*MODULE*/
+start();
+</script>
+</body></html>

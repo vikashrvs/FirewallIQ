@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NetSentinel · Live traffic</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#overview"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><path fill="#94f6cd" d="M2 28V8l7-4 18 15V4l7 4v20l-7 4L9 17v15z"/><path fill="#66a4ff" d="M2 8l7-4 18 15-1 9z"/></svg>NetSentinel</a>
+        <nav><a href="/">Workspace</a><a href="#overview" class="active">Monitor</a><a href="/assessment" target="_blank" rel="noopener">SOC test ↗</a><a href="/demo" target="_blank" rel="noopener">Snapshots ↗</a></nav>
+  </div>
+</header>
+<main id="overview" class="wrap live">
+  <div class="heading">
+    <div><h1>Network activity</h1><div class="meta"><span class="demo" id="adapter">Select a source</span><span id="updated">Ready</span></div></div>
+    <button id="pause">Pause</button>
+  </div>
+  <section class="panel sources">
+    <div class="source"><label for="device">This machine</label><div><select id="device"><option value="">Finding adapters…</option></select><button id="capture" class="primary">Live capture</button></div></div>
+    <div class="source"><label for="os">Python simulation</label><div><select id="os"><option>Windows</option><option>Linux</option></select><button id="run">▶ Run simulation</button></div></div>
+  </section>
+  <section class="panel step"><b id="mode">Ready</b><span id="message" role="status">Choose live capture or run an eight-step synthetic scenario.</span></section>
+  <div id="stats">
+    <div class="stat open"><span>Inbound · KiB/s</span><strong id="rx">—</strong><div class="symbol">↓</div></div>
+    <div class="stat all"><span>Outbound · KiB/s</span><strong id="tx">—</strong><div class="symbol">↑</div></div>
+    <div class="stat refused"><span>Connections</span><strong id="count">—</strong><div class="symbol">↔</div></div>
+    <div class="stat uncertain"><span>Threshold events</span><strong id="events">0</strong><div class="symbol">△</div></div>
+  </div>
+  <div class="workspace">
+    <section class="matrix panel">
+      <div class="line"><h2>Traffic rate</h2><span class="caps">Last 2 min</span></div>
+      <div class="legend"><span><i class="open"></i>Inbound</span><span><i class="all"></i>Outbound</span><span id="scale"></span></div>
+      <canvas id="plot" aria-label="Recent inbound and outbound traffic rates"></canvas>
+      <div class="line caps"><span>−120 s</span><span>−60 s</span><span>Latest</span></div>
+      <p class="hint" id="notice" role="status"></p>
+    </section>
+    <aside>
+      <div class="caps">Observation rule</div>
+      <h3>Traffic threshold</h3>
+      <p>Flag a crossing when the combined inbound and outbound rate reaches this value.</p>
+      <label for="limit">Limit in KiB/s</label>
+      <input id="limit" type="number" min="0.01" max="1000000" step="0.01" value="100" required>
+      <button id="apply">Apply threshold</button>
+      <div id="rule" role="status"></div>
+    </aside>
+  </div>
+  <section id="evidence" class="panel">
+    <div class="line tools"><h2>Connection details</h2><span class="caps">TCP / UDP · peers only</span></div>
+    <input type="search" id="find" placeholder="Filter app, address, port or state" aria-label="Filter connections"><div class="scroll"><table id="records"><thead><tr><th>Application</th><th>Protocol</th><th>Local port</th><th>Peer address</th><th>Peer port</th><th>State</th></tr></thead><tbody></tbody></table></div>
+    <p id="visibility" class="pager"></p>
+  </section>
+  <section class="panel activity"><div class="line"><h2>Session activity</h2><button id="reset">Clear events</button></div><ol id="log"></ol></section>
+  <footer>NetSentinel · Local monitoring only <a href="#overview">Back to top ↑</a></footer>
+</main>
+<script src="/live.js"></script></body></html>

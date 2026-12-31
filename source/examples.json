@@ -1,0 +1,12 @@
+{
+  "Windows": {
+    "port": 443,
+    "peer": "192.0.2.46",
+    "asset": "WIN-18"
+  },
+  "Linux": {
+    "port": 8443,
+    "peer": "192.0.2.54",
+    "asset": "LNX-21"
+  }
+}
